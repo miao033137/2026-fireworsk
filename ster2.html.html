@@ -1,0 +1,246 @@
+<html>
+<head>
+<title>ster2.html</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #d5b778;}
+.s1 { color: #bcbec4;}
+.s2 { color: #bababa;}
+.s3 { color: #6aab73;}
+</style>
+</head>
+<body bgcolor="#1e1f22">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+ster2.html</font>
+</center></td></tr></table>
+<pre><span class="s0">&lt;!DOCTYPE </span><span class="s2">html</span><span class="s0">&gt;</span>
+<span class="s0">&lt;html </span><span class="s2">lang</span><span class="s3">=&quot;zh-CN&quot;</span><span class="s0">&gt;</span>
+<span class="s0">&lt;head&gt;</span>
+    <span class="s0">&lt;meta </span><span class="s2">charset</span><span class="s3">=&quot;UTF-8&quot;</span><span class="s0">&gt;</span>
+    <span class="s0">&lt;title&gt;</span><span class="s1">步骤2：烟花绽放（修复版）</span><span class="s0">&lt;/title&gt;</span>
+    <span class="s0">&lt;style&gt;</span>
+        <span class="s1">* { margin: 0; padding: 0; }</span>
+        <span class="s1">body { background: #000; overflow: hidden; }</span>
+        <span class="s1">canvas { width: 100vw; height: 100vh; display: block; }</span>
+    <span class="s0">&lt;/style&gt;</span>
+<span class="s0">&lt;/head&gt;</span>
+<span class="s0">&lt;body&gt;</span>
+    <span class="s0">&lt;canvas </span><span class="s2">id</span><span class="s3">=&quot;canvas&quot;</span><span class="s0">&gt;&lt;/canvas&gt;</span>
+    <span class="s0">&lt;script&gt;</span>
+        <span class="s1">const canvas = document.getElementById('canvas');</span>
+        <span class="s1">const ctx = canvas.getContext('2d');</span>
+        <span class="s1">canvas.width = window.innerWidth;</span>
+        <span class="s1">canvas.height = window.innerHeight;</span>
+        <span class="s1">window.addEventListener('resize', () =&gt; {</span>
+            <span class="s1">canvas.width = window.innerWidth;</span>
+            <span class="s1">canvas.height = window.innerHeight;</span>
+        <span class="s1">});</span>
+
+        <span class="s1">// 上升粒子</span>
+        <span class="s1">class Tail {</span>
+            <span class="s1">constructor(x, y) {</span>
+                <span class="s1">this.x = x;</span>
+                <span class="s1">this.y = y;</span>
+                <span class="s1">this.speedY = -8;</span>
+                <span class="s1">this.size = 2;</span>
+                <span class="s1">this.color = '#ff0000';</span>
+            <span class="s1">}</span>
+            <span class="s1">update() { this.y += this.speedY; }</span>
+            <span class="s1">draw() {</span>
+                <span class="s1">ctx.fillStyle = this.color;</span>
+                <span class="s1">ctx.beginPath(); // 开启新路径</span>
+                <span class="s1">ctx.arc(this.x, this.y, this.size, 0, Math.PI*2);</span>
+                <span class="s1">ctx.closePath(); // 闭合路径</span>
+                <span class="s1">ctx.fill();</span>
+            <span class="s1">}</span>
+        <span class="s1">}</span>
+
+        <span class="s1">// 绽放粒子</span>
+        <span class="s1">class Burst {</span>
+            <span class="s1">constructor(x, y) {</span>
+                <span class="s1">this.x = x;</span>
+                <span class="s1">this.y = y;</span>
+                <span class="s1">this.angle = Math.random() * Math.PI*2;</span>
+                <span class="s1">this.speed = Math.random() * 3 + 1; // 降低速度</span>
+                <span class="s1">this.size = Math.random() * 2 + 1;</span>
+                <span class="s1">this.color = ['#ff0000', '#ffff00', '#00ff00'][Math.floor(Math.random()*3)];</span>
+                <span class="s1">this.alpha = 1;</span>
+            <span class="s1">}</span>
+            <span class="s1">update() {</span>
+                <span class="s1">this.x += Math.cos(this.angle) * this.speed;</span>
+                <span class="s1">this.y += Math.sin(this.angle) * this.speed;</span>
+                <span class="s1">this.alpha -= 0.01;</span>
+            <span class="s1">}</span>
+            <span class="s1">draw() {</span>
+                <span class="s1">ctx.globalAlpha = this.alpha;</span>
+                <span class="s1">ctx.fillStyle = this.color;</span>
+                <span class="s1">ctx.beginPath(); // 开启新路径</span>
+                <span class="s1">ctx.arc(this.x, this.y, this.size, 0, Math.PI*2);</span>
+                <span class="s1">ctx.closePath(); // 闭合路径</span>
+                <span class="s1">ctx.fill();</span>
+                <span class="s1">ctx.globalAlpha = 1;</span>
+            <span class="s1">}</span>
+        <span class="s1">}</span>
+
+        <span class="s1">let tails = [];</span>
+        <span class="s1">let bursts = [];</span>
+
+        <span class="s1">function spawnTail() {</span>
+            <span class="s1">const x = Math.random() * canvas.width;</span>
+            <span class="s1">tails.push(new Tail(x, canvas.height));</span>
+        <span class="s1">}</span>
+
+        <span class="s1">function animate() {</span>
+            <span class="s1">ctx.clearRect(0, 0, canvas.width, canvas.height);</span>
+            <span class="s1">// 降低生成频率</span>
+            <span class="s1">if (Math.random() &lt; 0.05) spawnTail();</span>
+            <span class="s1">// 更新上升</span>
+            <span class="s1">tails.forEach((t, i) =&gt; {</span>
+                <span class="s1">t.update();</span>
+                <span class="s1">t.draw();</span>
+                <span class="s1">// 到顶部绽放</span>
+                <span class="s1">if (t.y &lt; 200) {</span>
+                    <span class="s1">// 减少绽放粒子数</span>
+                    <span class="s1">for (let j=0; j&lt;30; j++) bursts.push(new Burst(t.x, t.y));</span>
+                    <span class="s1">tails.splice(i, 1);</span>
+                <span class="s1">}</span>
+            <span class="s1">});</span>
+            <span class="s1">// 更新绽放</span>
+            <span class="s1">bursts.forEach((b, i) =&gt; {</span>
+                <span class="s1">b.update();</span>
+                <span class="s1">b.draw();</span>
+                <span class="s1">if (b.alpha &lt;= 0) bursts.splice(i, 1);</span>
+            <span class="s1">});</span>
+            <span class="s1">requestAnimationFrame(animate);</span>
+        <span class="s1">}</span>
+        <span class="s1">animate();</span>
+    <span class="s0">&lt;/script&gt;</span>
+<span class="s0">&lt;/body&gt;</span>
+<span class="s0">&lt;/html&gt;</span>
+<span class="s0">&lt;!DOCTYPE </span><span class="s2">html</span><span class="s0">&gt;</span>
+<span class="s0">&lt;html </span><span class="s2">lang</span><span class="s3">=&quot;zh-CN&quot;</span><span class="s0">&gt;</span>
+<span class="s0">&lt;head&gt;</span>
+    <span class="s0">&lt;meta </span><span class="s2">charset</span><span class="s3">=&quot;UTF-8&quot;</span><span class="s0">&gt;</span>
+    <span class="s0">&lt;title&gt;</span><span class="s1">2026跨年祝福</span><span class="s0">&lt;/title&gt;</span>
+    <span class="s0">&lt;meta </span><span class="s2">name</span><span class="s3">=&quot;viewport&quot; </span><span class="s2">content</span><span class="s3">=&quot;width=device-width, initial-scale=1, user-scalable=no&quot;</span><span class="s0">&gt;</span>
+    <span class="s0">&lt;style&gt;</span>
+        <span class="s1">* { margin: 0; padding: 0; }</span>
+        <span class="s1">body {</span>
+            <span class="s1">background: #000 url(https://img1.baidu.com/it/u=3452196792,2051210213&amp;fm=253&amp;fmt=auto&amp;app=138&amp;f=GIF?w=500&amp;h=281) repeat;</span>
+            <span class="s1">background-size: cover;</span>
+            <span class="s1">height: 100vh;</span>
+            <span class="s1">overflow: hidden;</span>
+            <span class="s1">position: relative;</span>
+        <span class="s1">}</span>
+        <span class="s1">/* 竖屏提示 */</span>
+        <span class="s1">@media (max-aspect-ratio: 6/5) {</span>
+            <span class="s1">body::after {</span>
+                <span class="s1">content: &quot;请横屏观看&quot;;</span>
+                <span class="s1">position: absolute;</span>
+                <span class="s1">top: 50%;</span>
+                <span class="s1">left: 50%;</span>
+                <span class="s1">transform: translate(-50%, -50%);</span>
+                <span class="s1">color: #fff;</span>
+                <span class="s1">font-size: 2rem;</span>
+                <span class="s1">text-shadow: 0 0 10px #fff;</span>
+                <span class="s1">z-index: 99;</span>
+            <span class="s1">}</span>
+            <span class="s1">.text-wrap { display: none; }</span>
+        <span class="s1">}</span>
+        <span class="s1">/* 文字容器 */</span>
+        <span class="s1">.text-wrap {</span>
+            <span class="s1">position: absolute;</span>
+            <span class="s1">top: 50%;</span>
+            <span class="s1">left: 50%;</span>
+            <span class="s1">transform: translate(-50%, -50%);</span>
+            <span class="s1">z-index: 10;</span>
+        <span class="s1">}</span>
+        <span class="s1">/* 点阵文字样式（用像素字体实现无人机效果） */</span>
+        <span class="s1">.text-item {</span>
+            <span class="s1">font-family: &quot;Consolas&quot;, &quot;Monaco&quot;, monospace;</span>
+            <span class="s1">font-size: 7vw;</span>
+            <span class="s1">color: #fff;</span>
+            <span class="s1">text-align: center;</span>
+            <span class="s1">opacity: 0;</span>
+            <span class="s1">text-shadow: 0 0 8px #fff, 0 0 15px #fff;</span>
+            <span class="s1">/* 像素化点阵效果 */</span>
+            <span class="s1">image-rendering: pixelated;</span>
+            <span class="s1">-webkit-font-smoothing: none;</span>
+        <span class="s1">}</span>
+        <span class="s1">/* 入场动画：淡入+缩放 */</span>
+        <span class="s1">@keyframes show {</span>
+            <span class="s1">0% { opacity: 0; transform: scale(0.5); }</span>
+            <span class="s1">50% { opacity: 1; transform: scale(1.1); }</span>
+            <span class="s1">100% { opacity: 1; transform: scale(1); }</span>
+        <span class="s1">}</span>
+        <span class="s1">/* 出场动画：淡出+缩放 */</span>
+        <span class="s1">@keyframes hide {</span>
+            <span class="s1">0% { opacity: 1; transform: scale(1); }</span>
+            <span class="s1">100% { opacity: 0; transform: scale(1.5); }</span>
+        <span class="s1">}</span>
+    <span class="s0">&lt;/style&gt;</span>
+<span class="s0">&lt;/head&gt;</span>
+<span class="s0">&lt;body&gt;</span>
+    <span class="s0">&lt;div </span><span class="s2">class</span><span class="s3">=&quot;text-wrap&quot; </span><span class="s2">id</span><span class="s3">=&quot;textWrap&quot;</span><span class="s0">&gt;&lt;/div&gt;</span>
+
+    <span class="s0">&lt;script&gt;</span>
+        <span class="s1">// 文字播放队列</span>
+        <span class="s1">const texts = [</span>
+            <span class="s1">{ txt: &quot;再见2025&quot;, time: 2000 },</span>
+            <span class="s1">{ txt: &quot;3&quot;, time: 1000 },</span>
+            <span class="s1">{ txt: &quot;2&quot;, time: 1000 },</span>
+            <span class="s1">{ txt: &quot;1&quot;, time: 1000 },</span>
+            <span class="s1">{ txt: &quot;2026&quot;, time: 2000 },</span>
+            <span class="s1">{ txt: &quot;新年快乐&quot;, time: 2000 },</span>
+            <span class="s1">{ txt: &quot;一岁一礼&quot;, time: 2000 },</span>
+            <span class="s1">{ txt: &quot;一寸欢喜&quot;, time: 2000 },</span>
+            <span class="s1">{ txt: &quot;愿米宝新年胜旧年&quot;, time: 2000 },</span>
+            <span class="s1">{ txt: &quot;欢愉且胜意&quot;, time: 2000 },</span>
+            <span class="s1">{ txt: &quot;万事皆可期&quot;, time: 2000 },</span>
+            <span class="s1">{ txt: &quot;小中考加油&quot;, time: 2000 },</span>
+            <span class="s1">{ txt: &quot;球不落地&quot;, time: 2000 },</span>
+            <span class="s1">{ txt: &quot;永不放弃&quot;, time: 2000 },</span>
+            <span class="s1">{ txt: &quot;加油&quot;, time: 2000 },</span>
+            <span class="s1">{ txt: &quot;我的MVP！&quot;, time: 2000 }</span>
+        <span class="s1">];</span>
+
+        <span class="s1">const wrap = document.getElementById('textWrap');</span>
+        <span class="s1">let index = 0;</span>
+
+        <span class="s1">// 播放单个文字</span>
+        <span class="s1">function play(txt, dur) {</span>
+            <span class="s1">wrap.innerHTML = `&lt;div class=&quot;text-item&quot; style=&quot;animation: show 0.5s forwards&quot;&gt;${txt}&lt;/div&gt;`;</span>
+            <span class="s1">setTimeout(() =&gt; {</span>
+                <span class="s1">wrap.firstChild.style.animation = &quot;hide 0.5s forwards&quot;;</span>
+                <span class="s1">setTimeout(() =&gt; {</span>
+                    <span class="s1">index++;</span>
+                    <span class="s1">if (index &lt; texts.length) play(texts[index].txt, texts[index].time);</span>
+                    <span class="s1">else {</span>
+                        <span class="s1">// 循环播放最后一句</span>
+                        <span class="s1">setInterval(() =&gt; {</span>
+                            <span class="s1">play(&quot;万事皆可期&quot;, 2000);</span>
+                        <span class="s1">}, 3000);</span>
+                    <span class="s1">}</span>
+                <span class="s1">}, dur);</span>
+            <span class="s1">}, dur);</span>
+        <span class="s1">}</span>
+
+        <span class="s1">// 启动播放</span>
+        <span class="s1">play(texts[0].txt, texts[0].time);</span>
+
+        <span class="s1">// 循环切换烟花背景GIF</span>
+        <span class="s1">const bgList = [</span>
+            <span class="s1">&quot;https://img1.baidu.com/it/u=3452196792,2051210213&amp;fm=253&amp;fmt=auto&amp;app=138&amp;f=GIF?w=500&amp;h=281&quot;,</span>
+            <span class="s1">&quot;https://img2.baidu.com/it/u=2382917790,1829140293&amp;fm=253&amp;fmt=auto&amp;app=138&amp;f=GIF?w=500&amp;h=281&quot;,</span>
+            <span class="s1">&quot;https://img0.baidu.com/it/u=1890939798,3824234299&amp;fm=253&amp;fmt=auto&amp;app=138&amp;f=GIF?w=500&amp;h=281&quot;</span>
+        <span class="s1">];</span>
+        <span class="s1">setInterval(() =&gt; {</span>
+            <span class="s1">document.body.style.backgroundImage = `url(${bgList[Math.floor(Math.random() * bgList.length)]})`;</span>
+        <span class="s1">}, 3000);</span>
+    <span class="s0">&lt;/script&gt;</span>
+<span class="s0">&lt;/body&gt;</span>
+<span class="s0">&lt;/html&gt;</span></pre>
+</body>
+</html>
